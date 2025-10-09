@@ -11,8 +11,15 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('final', function (Blueprint $table) {
+        Schema::create('wardrobe_items', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('user_id')->constrained()->onDelete('cascade');
+            $table->string('name');
+            $table->string('brand');
+            $table->string('category');
+            $table->string('color');
+            $table->text('style_notes')->nullable();
+            $table->string('image_path')->nullable();
             $table->timestamps();
         });
     }
@@ -22,6 +29,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('final');
+        Schema::dropIfExists('wardrobe_items');
     }
 };

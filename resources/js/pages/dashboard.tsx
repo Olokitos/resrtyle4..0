@@ -2,10 +2,22 @@ import AppLayoutTemplate from '@/layouts/app/app-header-layout';
 import { dashboard } from '@/routes';
 import { edit } from '@/routes/profile';
 import { type BreadcrumbItem } from '@/types';
-import { Head, Link } from '@inertiajs/react';
-import { User, Shirt, Store, ArrowRight, Settings, ShoppingBag, Heart } from 'lucide-react';
+import { Head, Link, router } from '@inertiajs/react';
+import { useState } from 'react';
+import { User, Shirt, Store, ArrowRight, Settings, ShoppingBag, Heart, RefreshCw } from 'lucide-react';
+import { useAuthNavigation } from '@/hooks/use-auth-navigation';
 
 import { Button } from '@/components/ui/button';
+
+interface DashboardStats {
+    wardrobeItems: number;
+    outfitsCreated: number;
+    itemsTraded: number;
+}
+
+interface DashboardProps {
+    stats: DashboardStats;
+}
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -14,7 +26,18 @@ const breadcrumbs: BreadcrumbItem[] = [
     },
 ];
 
-export default function Dashboard() {
+export default function Dashboard({ stats }: DashboardProps) {
+    useAuthNavigation();
+    const [isRefreshing, setIsRefreshing] = useState(false);
+
+    const refreshStats = () => {
+        setIsRefreshing(true);
+        router.reload({ 
+            only: ['stats'],
+            onFinish: () => setIsRefreshing(false)
+        });
+    };
+
     return (
         <AppLayoutTemplate breadcrumbs={breadcrumbs}>
             <Head title="Dashboard" />
@@ -100,20 +123,32 @@ export default function Dashboard() {
 
                 {/* Quick Stats Section */}
                 <div className="max-w-4xl mx-auto w-full">
-                    <h2 className="mb-6 text-2xl font-bold text-gray-900 dark:text-white text-center">
-                        Your Sustainable Fashion Journey
-                    </h2>
+                    <div className="flex items-center justify-between mb-6">
+                        <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+                            Your Sustainable Fashion Journey
+                        </h2>
+                        <Button
+                            onClick={refreshStats}
+                            variant="outline"
+                            size="sm"
+                            disabled={isRefreshing}
+                            className="flex items-center gap-2"
+                        >
+                            <RefreshCw className={`h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+                            {isRefreshing ? 'Refreshing...' : 'Refresh Stats'}
+                        </Button>
+                    </div>
                     <div className="grid gap-4 md:grid-cols-3">
                         <div className="rounded-xl bg-white dark:bg-gray-800 p-6 border border-gray-200 dark:border-gray-600 text-center">
-                            <div className="text-3xl font-bold text-green-600 dark:text-green-400 mb-2">0</div>
+                            <div className="text-3xl font-bold text-green-600 dark:text-green-400 mb-2">{stats.wardrobeItems}</div>
                             <div className="text-sm text-gray-600 dark:text-gray-400">Items in Wardrobe</div>
                         </div>
                         <div className="rounded-xl bg-white dark:bg-gray-800 p-6 border border-gray-200 dark:border-gray-600 text-center">
-                            <div className="text-3xl font-bold text-purple-600 dark:text-purple-400 mb-2">0</div>
+                            <div className="text-3xl font-bold text-purple-600 dark:text-purple-400 mb-2">{stats.outfitsCreated}</div>
                             <div className="text-sm text-gray-600 dark:text-gray-400">Outfits Created</div>
                         </div>
                         <div className="rounded-xl bg-white dark:bg-gray-800 p-6 border border-gray-200 dark:border-gray-600 text-center">
-                            <div className="text-3xl font-bold text-blue-600 dark:text-blue-400 mb-2">0</div>
+                            <div className="text-3xl font-bold text-blue-600 dark:text-blue-400 mb-2">{stats.itemsTraded}</div>
                             <div className="text-sm text-gray-600 dark:text-gray-400">Items Traded</div>
                         </div>
                     </div>
