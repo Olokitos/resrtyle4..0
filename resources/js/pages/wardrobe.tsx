@@ -433,7 +433,7 @@ export default function Wardrobe({ wardrobeItems }: WardrobeProps) {
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Wardrobe" />
             
-            <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 dark:from-gray-900 dark:to-gray-800">
+            <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 dark:from-green-900/30 dark:to-green-800/20">
                 <div className="flex h-full flex-1 flex-col gap-6 overflow-x-auto rounded-xl p-6">
                 
                         {/* Success/Error Message */}

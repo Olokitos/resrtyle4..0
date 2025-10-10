@@ -32,11 +32,16 @@ import { cn } from '@/lib/utils';
 import { dashboard } from '@/routes';
 import { type BreadcrumbItem, type NavItem, type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import { BookOpen, Folder, LayoutGrid, Menu, Shirt, Store, Crown } from 'lucide-react';
+import { BookOpen, Folder, LayoutGrid, Menu, Shirt, Store, Crown, User, MessageCircle } from 'lucide-react';
 import AppLogo from './app-logo';
 import AppLogoIcon from './app-logo-icon';
 
 const mainNavItems: NavItem[] = [
+    {
+        title: 'Restyle',
+        href: dashboard(),
+        icon: LayoutGrid,
+    },
     {
         title: 'Dashboard',
         href: dashboard(),
@@ -46,14 +51,24 @@ const mainNavItems: NavItem[] = [
 
 const rightNavItems: NavItem[] = [
     {
+        title: 'Marketplace',
+        href: '/marketplace',
+        icon: Store,
+    },
+    {
+        title: 'Messages',
+        href: '/messages',
+        icon: MessageCircle,
+    },
+    {
         title: 'Wardrobe',
         href: '/wardrobe',
         icon: Shirt,
     },
     {
-        title: 'Marketplace',
-        href: '#',
-        icon: Store,
+        title: 'Shop Profile',
+        href: '/shop-profile',
+        icon: User,
     },
 ];
 
@@ -78,7 +93,7 @@ export function AppHeader({ breadcrumbs = [] }: AppHeaderProps) {
     const getInitials = useInitials();
     return (
         <>
-            <div className="border-b border-sidebar-border/80 bg-gradient-to-br from-green-50 to-blue-50 dark:from-gray-900 dark:to-gray-800">
+            <div className="border-b border-sidebar-border/80 bg-gradient-to-br from-green-50 to-blue-50 dark:from-green-900/20 dark:to-green-800/20">
                 <div className="mx-auto flex h-16 items-center px-4 md:max-w-7xl">
                     {/* Mobile Menu */}
                     <div className="lg:hidden">
