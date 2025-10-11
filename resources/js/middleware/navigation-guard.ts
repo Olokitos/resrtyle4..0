@@ -25,10 +25,12 @@ export function setupNavigationGuard() {
         const url = new URL(event.detail.visit.url, window.location.origin);
         const pathname = url.pathname;
         
-        // If authenticated user tries to visit login page, redirect to last authenticated route
+        // If authenticated user tries to visit login page, redirect to appropriate dashboard
         if (isAuthenticated && pathname === '/login') {
             event.detail.visit.cancel();
-            router.visit(lastAuthenticatedRoute, {
+            // For admin users, redirect to admin dashboard if no last route or if last route was regular dashboard
+            const redirectPath = lastAuthenticatedRoute === '/dashboard' ? '/admin/dashboard' : lastAuthenticatedRoute;
+            router.visit(redirectPath, {
                 method: 'get',
                 replace: true,
             });
@@ -48,7 +50,9 @@ export function setupNavigationGuard() {
             const currentPath = window.location.pathname;
             
             if (isAuthenticated && currentPath === '/login') {
-                router.visit(lastAuthenticatedRoute, {
+                // For admin users, redirect to admin dashboard if no last route or if last route was regular dashboard
+                const redirectPath = lastAuthenticatedRoute === '/dashboard' ? '/admin/dashboard' : lastAuthenticatedRoute;
+                router.visit(redirectPath, {
                     method: 'get',
                     replace: true,
                 });

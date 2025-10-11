@@ -182,6 +182,27 @@ class MarketplaceController extends Controller
     }
 
     /**
+     * Mark a product as sold
+     */
+    public function markAsSold(Product $product)
+    {
+        // Ensure user can only mark their own products as sold
+        if ($product->user_id !== auth()->id()) {
+            abort(403, 'You can only mark your own products as sold.');
+        }
+
+        // Ensure product is currently active
+        if ($product->status !== 'active') {
+            return redirect()->back()->with('error', 'Only active products can be marked as sold.');
+        }
+
+        $product->update(['status' => 'sold']);
+
+        return redirect()->back()->with('success', 'Product marked as sold successfully!');
+    }
+
+
+    /**
      * Get marketplace statistics for dashboard
      */
     public function stats()

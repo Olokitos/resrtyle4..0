@@ -32,19 +32,15 @@ import { cn } from '@/lib/utils';
 import { dashboard } from '@/routes';
 import { type BreadcrumbItem, type NavItem, type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import { BookOpen, Folder, LayoutGrid, Menu, Shirt, Store, Crown, User, MessageCircle } from 'lucide-react';
+import { BookOpen, Folder, LayoutGrid, Menu, Shirt, Store, Crown, User, MessageCircle, ShoppingBag, DollarSign, Clock, Users } from 'lucide-react';
 import AppLogo from './app-logo';
 import AppLogoIcon from './app-logo-icon';
 
-const mainNavItems: NavItem[] = [
+// Dynamic navigation function that redirects admin users to admin dashboard
+const getMainNavItems = (isAdmin: boolean): NavItem[] => [
     {
         title: 'Restyle',
-        href: dashboard(),
-        icon: LayoutGrid,
-    },
-    {
-        title: 'Dashboard',
-        href: dashboard(),
+        href: isAdmin ? '/admin/dashboard' : dashboard(),
         icon: LayoutGrid,
     },
 ];
@@ -56,9 +52,14 @@ const rightNavItems: NavItem[] = [
         icon: Store,
     },
     {
-        title: 'Messages',
-        href: '/messages',
-        icon: MessageCircle,
+        title: 'My Purchases',
+        href: '/transactions/buyer',
+        icon: ShoppingBag,
+    },
+    {
+        title: 'My Sales',
+        href: '/transactions/seller',
+        icon: DollarSign,
     },
     {
         title: 'Wardrobe',
@@ -77,6 +78,26 @@ const adminNavItems: NavItem[] = [
         title: 'Admin Dashboard',
         href: '/admin/dashboard',
         icon: Crown,
+    },
+    {
+        title: 'User Management',
+        href: '/admin/users',
+        icon: Users,
+    },
+    {
+        title: 'Pending Payments',
+        href: '/admin/transactions/pending-payments',
+        icon: Clock,
+    },
+    {
+        title: 'Commissions',
+        href: '/admin/commissions',
+        icon: DollarSign,
+    },
+    {
+        title: 'Messages',
+        href: '/messages',
+        icon: MessageCircle,
     },
 ];
 
@@ -120,7 +141,7 @@ export function AppHeader({ breadcrumbs = [] }: AppHeaderProps) {
                                 <div className="flex h-full flex-1 flex-col space-y-4 p-4">
                                     <div className="flex h-full flex-col justify-between text-sm">
                                         <div className="flex flex-col space-y-4">
-                                            {mainNavItems.map((item) => (
+                                            {getMainNavItems(!!auth?.user?.is_admin).map((item) => (
                                                 <Link
                                                     key={item.title}
                                                     href={item.href}
@@ -138,7 +159,7 @@ export function AppHeader({ breadcrumbs = [] }: AppHeaderProps) {
                                         </div>
 
                                         <div className="flex flex-col space-y-4">
-                                            {/* Admin Navigation for Mobile */}
+                                            {/* Admin Navigation for Mobile - Show always for admin users */}
                                             {page.props.auth?.user?.is_admin && adminNavItems.map((item) => (
                                                 <Link
                                                     key={item.title}
@@ -155,8 +176,8 @@ export function AppHeader({ breadcrumbs = [] }: AppHeaderProps) {
                                                 </Link>
                                             ))}
                                             
-                                            {/* Regular Navigation for Mobile */}
-                                            {rightNavItems.map((item) => (
+                                            {/* Regular Navigation for Mobile - Show on non-admin pages OR on messages page for admin users */}
+                                            {(!page.url.startsWith('/admin') || page.url === '/messages') && rightNavItems.map((item) => (
                                                 item.href === '#' ? (
                                                     <button
                                                         key={item.title}
@@ -215,7 +236,7 @@ export function AppHeader({ breadcrumbs = [] }: AppHeaderProps) {
                     </div>
 
                     <Link
-                        href={dashboard()}
+                        href={auth?.user?.is_admin ? '/admin/dashboard' : dashboard()}
                         prefetch
                         className="flex items-center space-x-2"
                     >
@@ -226,7 +247,7 @@ export function AppHeader({ breadcrumbs = [] }: AppHeaderProps) {
                     <div className="ml-6 hidden h-full items-center space-x-6 lg:flex">
                         <NavigationMenu className="flex h-full items-stretch">
                             <NavigationMenuList className="flex h-full items-stretch space-x-2">
-                                {mainNavItems.map((item, index) => (
+                                {getMainNavItems(!!auth?.user?.is_admin).map((item, index) => (
                                     <NavigationMenuItem
                                         key={index}
                                         className="relative flex h-full items-center"
@@ -263,7 +284,7 @@ export function AppHeader({ breadcrumbs = [] }: AppHeaderProps) {
 
                     <div className="ml-auto flex items-center space-x-2">
                         <div className="hidden lg:flex">
-                            {/* Admin Navigation */}
+                            {/* Admin Navigation - Show always for admin users */}
                             {page.props.auth?.user?.is_admin && adminNavItems.map((item) => (
                                 <TooltipProvider
                                     key={item.title}
@@ -293,8 +314,8 @@ export function AppHeader({ breadcrumbs = [] }: AppHeaderProps) {
                                 </TooltipProvider>
                             ))}
                             
-                            {/* Regular Navigation */}
-                            {rightNavItems.map((item) => (
+                            {/* Regular Navigation - Show on non-admin pages OR on messages page for admin users */}
+                            {(!page.url.startsWith('/admin') || page.url === '/messages') && rightNavItems.map((item) => (
                                 <TooltipProvider
                                     key={item.title}
                                     delayDuration={0}

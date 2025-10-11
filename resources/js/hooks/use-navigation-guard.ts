@@ -15,10 +15,11 @@ export function useNavigationGuard() {
 
         const currentUrl = window.location.pathname;
         
-        // If authenticated user is on login page, redirect to dashboard
+        // If authenticated user is on login page, redirect to appropriate dashboard
         if (currentUrl === '/login' && auth.user && !isRedirecting.current) {
             isRedirecting.current = true;
-            router.visit('/dashboard', {
+            const redirectPath = auth.user.is_admin ? '/admin/dashboard' : '/dashboard';
+            router.visit(redirectPath, {
                 method: 'get',
                 replace: true, // Replace current history entry instead of adding new one
                 onFinish: () => {
@@ -40,7 +41,8 @@ export function useNavigationGuard() {
                 
                 if (currentUrl === '/login' && auth.user && !isRedirecting.current) {
                     isRedirecting.current = true;
-                    router.visit('/dashboard', {
+                    const redirectPath = auth.user.is_admin ? '/admin/dashboard' : '/dashboard';
+                    router.visit(redirectPath, {
                         method: 'get',
                         replace: true,
                         onFinish: () => {

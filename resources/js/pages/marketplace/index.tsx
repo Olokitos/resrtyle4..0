@@ -1,5 +1,6 @@
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
+import { formatPrice } from '@/utils/price';
 import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import { 
@@ -462,9 +463,9 @@ export default function MarketplaceIndex({
                                                     
                                                     {/* Price and Condition */}
                                                     <div className="flex items-center justify-between mb-2">
-                                                        <span className="text-lg font-bold text-green-600 dark:text-green-400">
-                                                            ₱{product.price}
-                                                        </span>
+                                                    <span className="text-lg font-bold text-green-600 dark:text-green-400">
+                                                        {formatPrice(product.price)}
+                                                    </span>
                                                         <Badge variant="outline" className="text-xs">
                                                             {product.condition.replace('_', ' ')}
                                                         </Badge>

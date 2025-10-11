@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
+import { formatPrice } from '@/utils/price';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -168,7 +169,7 @@ export default function MessagesShow({ conversation, messages }: MessagesShowPro
                           {conversation.product.title}
                         </h3>
                         <p className="text-2xl font-bold text-green-600 dark:text-green-400">
-                          ₱{conversation.product.price}
+                          {formatPrice(conversation.product.price)}
                         </p>
                       </div>
                       

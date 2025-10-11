@@ -21,8 +21,11 @@ class ShopProfileController extends Controller
         $stats = [
             'totalItems' => $products->count(),
             'activeItems' => $products->where('status', 'active')->count(),
+            'soldItems' => $products->where('status', 'sold')->count(),
+            'inactiveItems' => $products->where('status', 'inactive')->count(),
             'totalViews' => $products->sum('views'),
-            'totalValue' => $products->sum('price'),
+            'totalValue' => $products->where('status', 'active')->sum('price'),
+            'soldValue' => $products->where('status', 'sold')->sum('price'),
         ];
 
         return Inertia::render('shop-profile', [
@@ -69,7 +72,7 @@ class ShopProfileController extends Controller
             'brand' => 'nullable|string|max:100',
             'color' => 'nullable|string|max:50',
             'category_id' => 'required|exists:categories,id',
-            'status' => 'required|in:active,inactive',
+            'status' => 'required|in:active,inactive,sold',
         ]);
 
         $product->update($request->only([
@@ -115,7 +118,7 @@ class ShopProfileController extends Controller
         }
 
         $request->validate([
-            'status' => 'required|in:active,inactive',
+            'status' => 'required|in:active,inactive,sold',
         ]);
 
         $product->update(['status' => $request->status]);

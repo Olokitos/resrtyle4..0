@@ -19,8 +19,12 @@ class AuthenticatedSessionController extends Controller
      */
     public function create(Request $request): Response
     {
-        // If user is already authenticated, redirect to dashboard
+        // If user is already authenticated, redirect to appropriate dashboard
         if (Auth::check()) {
+            $user = Auth::user();
+            if ($user->is_admin) {
+                return redirect()->route('admin.dashboard');
+            }
             return redirect()->route('dashboard');
         }
 
@@ -49,6 +53,11 @@ class AuthenticatedSessionController extends Controller
         Auth::login($user, $request->boolean('remember'));
 
         $request->session()->regenerate();
+
+        // Redirect admin users to admin dashboard, regular users to dashboard
+        if ($user->is_admin) {
+            return redirect()->route('admin.dashboard');
+        }
 
         return redirect()->intended(route('dashboard', absolute: false));
     }

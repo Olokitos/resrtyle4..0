@@ -4,6 +4,8 @@ import { router } from '@inertiajs/react';
 import { type SharedData } from '@/types';
 import { updateAuthStatus, updateLastAuthenticatedRoute } from '../middleware/navigation-guard';
 
+// Force rebuild
+
 export function useAuthNavigation() {
     const { auth } = usePage<SharedData>().props;
 
@@ -23,7 +25,9 @@ export function useAuthNavigation() {
     // Handle navigation away from login page for authenticated users
     useEffect(() => {
         if (auth.user && window.location.pathname === '/login') {
-            router.visit('/dashboard', {
+            // Redirect admin users to admin dashboard, regular users to dashboard
+            const redirectPath = auth.user.is_admin ? '/admin/dashboard' : '/dashboard';
+            router.visit(redirectPath, {
                 method: 'get',
                 replace: true,
             });

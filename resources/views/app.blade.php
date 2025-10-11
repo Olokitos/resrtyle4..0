@@ -21,12 +21,24 @@
 
         {{-- Inline style to set the HTML background color based on our theme in app.css --}}
         <style>
-            html {
-                background-color: oklch(1 0 0);
+            html, body {
+                background-color: #ffffff !important;
+                color: #000000 !important;
+                margin: 0;
+                padding: 0;
+                min-height: 100vh;
             }
 
-            html.dark {
-                background-color: oklch(0.145 0 0);
+            html.dark, html.dark body {
+                background-color: #0f0f23 !important;
+                color: #ffffff !important;
+            }
+            
+            /* Ensure content is visible */
+            #app {
+                background-color: inherit !important;
+                color: inherit !important;
+                min-height: 100vh;
             }
         </style>
 
@@ -42,6 +54,21 @@
         @viteReactRefresh
         @vite(['resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
         @inertiaHead
+        
+        <!-- Fallback CSS to ensure content is visible -->
+        <style>
+            /* Fallback styles in case main CSS doesn't load */
+            .fallback-content {
+                background: white;
+                color: black;
+                padding: 20px;
+                font-family: Arial, sans-serif;
+            }
+            .fallback-content h1 {
+                color: #333;
+                margin-bottom: 20px;
+            }
+        </style>
     </head>
     <body class="font-sans antialiased">
         @inertia

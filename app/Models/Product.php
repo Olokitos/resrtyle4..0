@@ -63,6 +63,11 @@ class Product extends Model
         return $query->where('status', 'active');
     }
 
+    public function scopeSold($query)
+    {
+        return $query->where('status', 'sold');
+    }
+
     public function scopeFeatured($query)
     {
         return $query->where('is_featured', true);

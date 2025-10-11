@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import { formatPrice } from '@/utils/price';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -16,7 +17,8 @@ import {
   User,
   Calendar,
   Tag,
-  Package
+  Package,
+  ShoppingBag
 } from 'lucide-react';
 import AppLayout from '@/layouts/app-layout';
 
@@ -51,6 +53,7 @@ interface Props {
 export default function ProductShow({ product, relatedProducts }: Props) {
   const [selectedImage, setSelectedImage] = useState(0);
   const [isFavorited, setIsFavorited] = useState(false);
+  const { auth } = usePage().props as { auth: { user: any } };
 
   if (!product) {
     return (
@@ -85,9 +88,6 @@ export default function ProductShow({ product, relatedProducts }: Props) {
     poor: 'bg-red-100 text-red-800 border-red-200'
   };
 
-  const formatPrice = (price: number) => {
-    return `₱${price.toLocaleString('en-PH', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
-  };
 
   return (
     <AppLayout>
@@ -240,16 +240,49 @@ export default function ProductShow({ product, relatedProducts }: Props) {
               <div className="space-y-4">
                 <div className="flex space-x-3">
                   <Button 
-                    className="flex-1 bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-700 hover:to-purple-700 text-white"
+                    className="flex-1 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white"
                     onClick={() => {
-                      router.get('/messages/conversation/get', {
-                        user_id: product.user?.id,
-                        product_id: product.id
+                      console.log('Buy Now button clicked for product:', product.id);
+                      console.log('Auth user:', auth.user);
+                      
+                      // Check if user is logged in
+                      if (!auth.user) {
+                        alert('Please log in to purchase items');
+                        return;
+                      }
+                      
+                      // Check if user is trying to buy their own product
+                      if (auth.user.id === product.user_id) {
+                        alert('You cannot buy your own product');
+                        return;
+                      }
+                      
+                      // Check if product is active
+                      if (product.status !== 'active') {
+                        alert('This product is no longer available');
+                        return;
+                      }
+                      
+                      console.log('Initiating transaction...');
+                      router.post(`/transactions/initiate/${product.id}`, {
+                        payment_method: 'manual'
+                      }, {
+                        onSuccess: (page) => {
+                          console.log('Transaction initiated successfully:', page);
+                          // Transaction will be created and user redirected to transaction page
+                        },
+                        onError: (errors) => {
+                          console.error('Transaction initiation failed:', errors);
+                          alert('Failed to initiate transaction: ' + JSON.stringify(errors));
+                        },
+                        onFinish: () => {
+                          console.log('Transaction initiation finished');
+                        }
                       });
                     }}
                   >
-                    <MessageCircle className="h-4 w-4 mr-2" />
-                    Chat Seller
+                    <ShoppingBag className="h-4 w-4 mr-2" />
+                    Buy Now
                   </Button>
                   <Button 
                     variant="outline" 
@@ -261,6 +294,23 @@ export default function ProductShow({ product, relatedProducts }: Props) {
                   <Button variant="outline" size="icon">
                     <Share2 className="h-4 w-4" />
                   </Button>
+                </div>
+                
+                <div className="flex space-x-3">
+                  <Button 
+                    variant="outline" 
+                    className="flex-1"
+                    onClick={() => {
+                      router.get('/messages/conversation/get', {
+                        user_id: product.user?.id,
+                        product_id: product.id
+                      });
+                    }}
+                  >
+                    <MessageCircle className="h-4 w-4 mr-2" />
+                    Contact Seller
+                  </Button>
+                  
                 </div>
 
                 <div className="grid grid-cols-3 gap-4 text-center">
@@ -308,7 +358,7 @@ export default function ProductShow({ product, relatedProducts }: Props) {
                         </h3>
                         <div className="flex items-center justify-between">
                           <span className="text-lg font-bold text-green-600 dark:text-green-400">
-                            ₱{relatedProduct.price}
+                            {formatPrice(relatedProduct.price)}
                           </span>
                           <Badge variant="outline" className="text-xs">
                             {relatedProduct.condition.replace('_', ' ')}
